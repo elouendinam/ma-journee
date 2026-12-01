@@ -15,8 +15,13 @@ self.addEventListener("fetch", e => {
     return x;
   })));
 });
-/* v91 : toucher la notification du minuteur rouvre l'appli */
+/* v92 : toucher la notification du minuteur rouvre l'appli ; ses boutons +30 s et Passer agissent sans l'ouvrir */
 self.addEventListener("notificationclick", e => {
+  const a = e.action || "";
   e.notification.close();
-  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => { for (const c of cs) if ("focus" in c) return c.focus(); return self.clients.openWindow("./"); }));
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => {
+    if (a.indexOf("apex-") === 0) { cs.forEach(c => c.postMessage({ apex: a.slice(5) })); return; }
+    for (const c of cs) if ("focus" in c) return c.focus();
+    return self.clients.openWindow("./");
+  }));
 });
