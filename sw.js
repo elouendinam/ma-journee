@@ -15,3 +15,8 @@ self.addEventListener("fetch", e => {
     return x;
   })));
 });
+/* v91 : toucher la notification du minuteur rouvre l'appli */
+self.addEventListener("notificationclick", e => {
+  e.notification.close();
+  e.waitUntil(self.clients.matchAll({ type: "window", includeUncontrolled: true }).then(cs => { for (const c of cs) if ("focus" in c) return c.focus(); return self.clients.openWindow("./"); }));
+});
